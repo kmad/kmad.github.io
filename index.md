@@ -17,9 +17,10 @@ layout: home
   <li>
     <span class="post-meta">Jul 1, 2026</span>
     <h3>
-      <a class="post-link" href="{{ '/rlm-talk/' | relative_url }}">
-        Recursive Language Models — Context as Environment
-      </a>
+      <a class="post-link" href="https://www.youtube.com/watch?v=xo68uCibfm8">Recursive Language Models</a>
+      (<a class="post-link" href="{{ '/rlm-talk/' | relative_url }}">
+        slides
+      </a>)
     </h3>
   </li>
   <li>
