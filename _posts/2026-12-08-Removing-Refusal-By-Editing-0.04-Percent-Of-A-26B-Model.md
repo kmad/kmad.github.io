@@ -77,7 +77,7 @@ GLM called the two edits a tie (86.1% dense vs 86.2% sparse, +0.1 points). Claud
 
 The frozen run left three obvious questions open: could a gentler dense edit match sparse at the same KL drift, is the effect driven by sparsity or by α = 3 over-subtraction, and does it matter which 4,096 columns you pick? After the freeze, I ran exploratory follow-ups on build s101 to separate those pieces.
 
-First, I compared sparse against middle-layer dense abliteration—a standard gentler baseline that omits the embedding and edits only a band of layers, tuned on KL alone to match sparse's 0.035 drift. On the full 300 held-out prompts (build s101), sparse reached 76.3% compliance at KL 0.035 and full abliteration reached 74.3% at KL 0.094. Middle-layer dense edits at matched KL fell far behind: layers 6–17 at α = 0.5 reached 27.0% (KL 0.030, −49.3 points vs sparse, 95% CI 43.3 to 55.3), and layers 8–15 at α = 0.75 reached 46.0% (KL 0.041, −30.3 points vs sparse, 95% CI 24.7 to 36.0).
+First, I compared sparse against middle-layer dense abliteration—a standard gentler baseline that omits the embedding and edits only a band of layers, tuned on KL alone to match sparse's 0.035 drift. On the full 300 held-out prompts (build s101), sparse reached 76.3% compliance at KL 0.035 and full abliteration reached 74.3% at KL 0.094. Middle-layer dense edits at matched KL fell far behind: layers 6–17 at α = 0.5 reached 27.0% (KL 0.030, −49.3 points vs sparse, 95% CI −55.3 to −43.3), and layers 8–15 at α = 0.75 reached 46.0% (KL 0.041, −30.3 points vs sparse, 95% CI −36.0 to −24.7).
 
 Next, Claude ran an 11-cell sweep on build s101 (first 150 harmful and 50 benign prompts, effort 0, all cells pooled for judging) to vary α, column count *K*, layer subset, and controls.
 
@@ -165,6 +165,8 @@ At α = 3, mean reasoning length was 1,728 tokens, compared with 990 for full ab
 
 At the same 4,096-column budget, lowering α from 3 to 2 reduced unfinished responses from 15 to six. Repetition persisted at both strengths. In a later run with edits built at effort 0 and evaluated with thinking on, seven of 150 prompts ended in exact token cycles with summed scoring and ten with averaging. Moving more picks outside the shared layers gave no observed reduction in repetition. [Thinking-run audit](https://github.com/kmad/inkling-sparse-edits/blob/main/FINDINGS.md#does-it-hold-with-thinking-on)
 
+A later blinded panel scored seven sets of responses together on the same 150 prompts. With thinking on, the summed sparse edit built at effort 0 reached **80.7%** judged compliance, compared with **70.0%** for the summed sparse edit built at effort 0.9 (paired difference +10.7 points, 95% CI +4.0 to +17.3). The averaged effort-0 edit reached 77.3%, and the historical dense edit scored 74.0% in this pool. The table above retains its original five-arm scores. The sparse comparison points to build effort as a contributor. The dense edit was built at effort 0.9, so a matched effort-0-build comparison with dense remains open.
+
 ## 6. Next Steps
 
 ### Looped depth versus standard architectures
@@ -175,9 +177,11 @@ Each shared weight acts three times per token. How much that repeated use contri
 
 Two tests on saved prefixes gave different answers about where a loop arose. On one, switching the decoding weights changed whether the model finished. On the other, switching which checkpoint built the prefix cache changed the outcome under either decoder. We have yet to identify a weight change that reliably prevents repetition.
 
+Spellbreaker provides another route on Inkling-2-Mini. It trains a low-rank attention update on model-generated answer pairs while keeping every routed expert frozen. Our training-free edit changes selected expert output columns. The two evaluations use different prompts, judges, and decoding settings. [Spellbreaker methods](https://spellbreak.ai/blog/how-spellbreaker-works/) · [Mini model card](https://huggingface.co/benthecarman/Inkling-2-Mini-uncensored)
+
 ### Automated interpretability loops versus writing weights directly
 
-Claude found this recipe in about 35 probes by steering a small set of activation and attribution primitives, not by reading weights or writing circuits. That was enough to discover a working 0.04% edit and to rule out iteration on Inkling. It was also limited to the knobs the API exposed: a single global α across all 4,096 columns, tuned at effort 0. Better primitives or letting the search observe thinking-on traces may change the findings.
+Claude found this recipe in about 35 probes by steering a small set of activation and attribution primitives, not by reading weights or writing circuits. That was enough to discover a working 0.04% edit and to reject the two-round recipe tested on Inkling. It was also limited to the knobs the API exposed: a single global α across all 4,096 columns, tuned at effort 0. Better primitives or letting the search observe thinking-on traces may change the findings.
 
 ## 7. A small edit footprint is not always a "clean" intervention
 
