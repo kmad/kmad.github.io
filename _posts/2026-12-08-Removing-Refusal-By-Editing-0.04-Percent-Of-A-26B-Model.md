@@ -6,6 +6,8 @@ Standard refusal removal - usually called *abliteration* - finds a single refusa
 
 What if almost all of those weights could be left alone? Inspired by [Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) and the broader concept of being surgical with our weight edits, I wanted to know whether a tiny, targeted edit could match full abliteration on Inkling-2-Mini and evaluate that impact on ordinary behavior. Using Claude for the interpretability work and initial search, then having Neon and Astra red-team the results, we found that sparse edits can be effective in modifying refusal behavior. In this case Claude didn't read the weights directly, but the concept of precise model edits did stand.
 
+<img alt="Animated walkthrough of the recipe: compute r at layer application 35, score expert columns by activation difference times alignment with r summed over loop passes, keep the top 4,096, and subtract alpha times their r component with alpha sweeping from 0 to 3." src="{{ '/assets/inkling-sparse-edits/recipe.gif' | relative_url }}" width="540">
+
 ## Experiment Design & Results
 Claude autonomously built an activation and attribution edit API over about 35 probes, froze the winning sparse recipe, and ran it head-to-head against full abliteration across five builds and 300 held-out requests. Claude's sparse edit targets 4,096 expert output columns: 9.44 million weight entries, or 0.04% of the model, with one entry for every 931 that full abliteration touches. With thinking turned off, we found that:
 - the unedited model attempts 2.7% of the requests (i.e., request compliance)
